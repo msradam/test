@@ -1,0 +1,91 @@
+---
+- name: Pinging z/OS
+  hosts: localhost
+  # collections:
+  #   - ibm.ibm_zos_core
+  gather_facts: false
+  environment: "{{ environment_vars }}"
+  vars:
+    my_hmc_host: 'ioshmc3.pok.stglabs.ibm.com'
+    my_cpc_name: 'A87'
+    my_lpar_name: 'R74'
+    # connection: ibm.ibm_zos_core.zos_ssh
+    
+  # Note: The following is a sequence of tasks that demonstrates the use
+  #       of the zhmc_session module for one other ibm_zhmc task. The example
+  #       assumes that some variables named 'my_*' are set.
+  tasks:
+    - name: Basic usage
+      ansible.builtin.debug:
+        msg: "'{{ lookup('ansible.builtin.env', 'SSO_ID') }}' is the SSO_ID environment variable."
+    - name: Create an HMC session
+      ibm.ibm_zhmc.zhmc_session:
+        hmc_host: "{{ my_hmc_host }}"  # Single HMC or list of redundant HMCs
+        hmc_auth:
+          userid: "{{ lookup('ansible.builtin.env', 'SSO_ID') }}"
+          password: "{{ lookup('ansible.builtin.env', 'SSO_PASSWORD') }}"
+          verify: false                      # optional
+          # ca_certs: "{{ my_certs_dir }}"    # optional
+        action: create
+      register: session
+      # no_log: true    # Protect result containing HMC session ID from being logged
+
+    # - name: Example task using the previously created HMC session
+    #   ibm.ibm_zhmc.zhmc_cpc_list:
+    #     hmc_host: "{{ session.hmc_host }}"  # The actually used HMC
+    #     hmc_auth: "{{ session.hmc_auth }}"
+    #   register: cpc_list
+
+    # - name: Gather facts about the CPC
+    #   ibm.ibm_zhmc.zhmc_cpc:
+    #     hmc_host: "{{ session.hmc_host }}"
+    #     hmc_auth: "{{ session.hmc_auth }}"
+    #     name: "{{ my_cpc_name }}"
+    #     state: facts
+    #   register: cpc1
+
+    - name: Ensure the CPC is active
+      ibm.ibm_zhmc.zhmc_cpc:
+        hmc_host: "{{ session.hmc_host }}"
+        hmc_auth: "{{ session.hmc_auth }}"
+        name: "{{ my_cpc_name }}"
+        state: active
+      register: cpc1
+
+    - name: Ensure the LPAR is active (using image profile LPAR2 when it needs to be activated)
+      ibm.ibm_zhmc.zhmc_lpar:
+        hmc_host: "{{ session.hmc_host }}"
+        hmc_auth: "{{ session.hmc_auth }}"
+        cpc_name: "{{ my_cpc_name }}"
+        name: "{{ my_lpar_name }}"
+        state: active
+        # activation_profile_name: LPAR2
+      register: lpar1
+
+    - name: Ensure the LPAR is loaded (using the default image profile when it needs to be activated)
+      ibm.ibm_zhmc.zhmc_lpar:
+        hmc_host: "{{ session.hmc_host }}"
+        hmc_auth: "{{ session.hmc_auth }}"
+        cpc_name: "{{ my_cpc_name }}"
+        name: "{{ my_lpar_name }}"
+        load_address: "0A507"
+        load_parameter: "A5C017M"
+        timeout: 600
+        state: loaded
+      register: lpar1
+
+    # - name: Ensure the LPAR is inactive
+    #   ibm.ibm_zhmc.zhmc_lpar:
+    #     hmc_host: "{{ session.hmc_host }}"
+    #     hmc_auth: "{{ session.hmc_auth }}"
+    #     cpc_name: "{{ my_cpc_name }}"
+    #     name: "{{ my_lpar_name }}"
+    #     state: inactive
+    #   register: lpar1
+
+    - name: Delete the HMC session
+      ibm.ibm_zhmc.zhmc_session:
+        hmc_host: "{{ session.hmc_host }}"  # The actually used HMC
+        hmc_auth: "{{ session.hmc_auth }}"
+        action: delete
+      register: session    # Just for safety in case it is used after that

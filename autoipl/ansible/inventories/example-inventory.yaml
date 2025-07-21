@@ -1,0 +1,11 @@
+LPARS:
+  hosts:
+    E78:
+      ansible_host: pkste78.pok.stglabs.ibm.com
+      ansible_user: username
+    E70:
+      ansible_host: pkste70.pok.stglabs.ibm.com
+      ansible_user: username
+    E7D:
+      ansible_host: pkste7d.pok.stglabs.ibm.com
+      ansible_user: username

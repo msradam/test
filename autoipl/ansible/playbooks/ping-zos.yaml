@@ -1,0 +1,52 @@
+---
+- name: Pinging z/OS
+  hosts: LPARS
+  # collections:
+  #   - ibm.ibm_zos_core
+  gather_facts: false
+  environment: "{{ environment_vars }}"
+  # vars:
+    # connection: ibm.ibm_zos_core.zos_ssh
+  tasks:
+    - name: Checking Environment Variables
+      ansible.builtin.debug:
+        msg: "{{ environment_vars }}"
+
+    - name: Ping Host (Built In) - {{ inventory_hostname }}
+      ansible.builtin.ping:
+        data: pong
+      when: inventory_hostname in groups['E70']
+
+    - name: Ping Host (Built In) - {{ inventory_hostname }}
+      ansible.builtin.ping:
+        data: pong
+      when: inventory_hostname in groups['E78']
+
+    - name: Ping Host (Z/OS) - {{ inventory_hostname }}
+      register: result
+      ibm.ibm_zos_core.zos_ping:
+
+    - name: Print Out Ping Result
+      ansible.builtin.debug:
+        msg: System {{ inventory_hostname }} has the following ping result {{ result }}
+      when: result is defined
+    # - name: Response
+    #   debug:
+    #     msg: "{{ result.ping }}"
+    # - name: Setting fact `data_set_name` for use by this sample
+    #   set_fact:
+    #     data_set_name: "{{ ansible_user | upper }}.SOME.DATA.SET"
+
+    # - name: Create a PDS data set {{ data_set_name }}
+    #   zos_data_set:
+    #     name: "{{ data_set_name }}"
+    #     type: pds
+    #     size: 5M
+    #     format: fb
+    #     record_length: 25
+    #     replace: yes
+    #   register: result
+
+    # - name: Response create a PDS data set {{ data_set_name }}
+    #   debug:
+    #     msg: "{{ result }}"

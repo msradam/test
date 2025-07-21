@@ -1,0 +1,33 @@
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[project]
+name = "AutoIPL"
+dynamic = ["version"]
+description = "Project to extract the z/OS messages and upload them into a database"
+requires-python = ">= 3.11"
+readme = "README.md"
+authors = [
+    {name = "Aaron M Kippins", email="redacted@example.com"},
+    {name = "Marcos Barbieri", email="redacted@example.com"}
+]
+maintainers = [
+    {name = "Aaron M Kippins", email="redacted@example.com"}
+]
+dependencies = [
+    "zhmcclient",
+    "tenacity",
+    "cement"
+]
+
+[project.optional-dependencies]
+    dev = [
+        "pylint",
+        "black",
+        "tox",
+        "setuptools"
+    ]
+
+[tool.poetry]
+version = "0.0.0"  # base version

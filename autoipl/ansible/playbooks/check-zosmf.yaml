@@ -1,0 +1,43 @@
+---
+- name: Checking z/OSMF is Started
+  hosts: J78
+  # collections:
+  #   - ibm.ibm_zos_core
+  gather_facts: false
+  environment: "{{ environment_vars }}"
+  # vars:
+    # connection: ibm.ibm_zos_core.zos_ssh
+  tasks:
+    - name: Ping Host (Built In) - {{ inventory_hostname }}
+      ansible.builtin.ping:
+        data: pong
+
+    - name: Checking z/OSMF Angel Server Status
+      ibm.ibm_zos_core.zos_job_query:
+        job_name: 'IZUANG1'
+      register: result
+
+    - name: Execute TSO commands to check z/OSMF Angel Server
+      ibm.ibm_zos_core.zos_tso_command:
+        commands:
+          - STATUS IZUANG1
+      register: angel_status
+
+    - name: Checking Angel Server Output
+      ansible.builtin.debug:
+        msg: "{{ angel_status.output[0].content }}"
+
+    - name: Execute TSO commands to check z/OSMF Server
+      ibm.ibm_zos_core.zos_tso_command:
+        commands:
+          - STATUS IZUSVR1
+      register: server_status
+
+    - name: Checking Server Output
+      ansible.builtin.debug:
+        msg: "{{ server_status.output[0].content }}"
+
+    # - name: Checking the TCP344 Stack # I wanted to see what something that failed looked like.
+    #   ibm.ibm_zos_core.zos_tso_command:
+    #     commands:
+    #       - STATUS TCP344

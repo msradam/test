@@ -1,0 +1,37 @@
+{
+	"E89:L75":{
+		"iplParms":{
+			"load-address":"0A529",
+			"load-parameter":"A5C037M"
+		},
+		"imageAttributes":{
+			"number-shared-general-purpose-processors": 25,
+			"number-shared-ziip-processors": 5,
+			"initial-processing-weight": 500,
+			"initial-ziip-processing-weight": 999
+		}
+	},
+	"E89:L76":{
+		"iplParms":{
+			"load-address":"0A5AA",
+			"load-parameter":"A5C027M"
+		},
+		"imageAttributes":{
+			"number-shared-ziip-processors": 10,
+			"workload-manager-enabled": false,
+			"initial-processing-weight": 500
+		}
+	},
+	"E89:L77":{
+		"iplParms":{
+			"load-address":"0A571",
+			"load-parameter":"A5C017M"
+		},
+		"imageAttributes":{
+			"number-shared-ziip-processors": 10,
+			"workload-manager-enabled": false,
+			"initial-processing-weight": 500,
+			"initial-ziip-processing-weight": null
+		}
+	}
+}
